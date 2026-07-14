@@ -19,7 +19,8 @@
   },
   "dependencies": {
     "@computer-use-for-agents/mcp": "workspace:*",
-    "@modelcontextprotocol/sdk": "catalog:"
+    "@modelcontextprotocol/sdk": "catalog:",
+    "effect": "catalog:"
   },
   "devDependencies": {
     "@types/node": "catalog:",

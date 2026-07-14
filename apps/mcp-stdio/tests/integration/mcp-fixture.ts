@@ -2,7 +2,7 @@ import { Client } from '@modelcontextprotocol/sdk/client/index.js'
 import { InMemoryTransport } from '@modelcontextprotocol/sdk/inMemory.js'
 import { test as baseTest } from 'vitest'
 
-import { startMcpServer } from '../../src/index.js'
+import { startMcpServer } from '../../src/index'
 
 export { describe, expect } from 'vitest'
 

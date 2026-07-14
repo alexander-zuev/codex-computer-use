@@ -1,4 +1,4 @@
-import { describe, expect, test } from './mcp-fixture.js'
+import { describe, expect, test } from './mcp-fixture'
 
 describe('Computer Use MCP', () => {
   test('exposes only doctor', async ({ client }) => {

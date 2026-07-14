@@ -1,5 +1,7 @@
-import type { RuntimeStatus } from './runtime-status.js'
+import type { Effect } from 'effect'
+
+import type { RuntimeStatus } from './runtime-status'
 
 export interface ComputerBackend {
-  getRuntimeStatus(): Promise<RuntimeStatus>
+  getRuntimeStatus(): Effect.Effect<RuntimeStatus>
 }

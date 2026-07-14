@@ -5,6 +5,7 @@ packages:
 catalog:
   '@modelcontextprotocol/sdk': ^1.29.0
   '@types/node': ^26.1.1
+  effect: ^3.21.4
   husky: ^9.1.7
   lint-staged: ^17.0.8
   oxfmt: ^0.58.0

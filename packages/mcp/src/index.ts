@@ -5,4 +5,5 @@ export {
   type DoctorInput,
   type DoctorOutput,
   type RuntimeStatus,
-} from './tools/doctor/doctor-schemas.js'
+} from './tools/doctor/doctor-schemas'
+export { registerDoctorTool } from './tools/doctor/doctor-tool'

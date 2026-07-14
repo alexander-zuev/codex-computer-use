@@ -2,9 +2,9 @@ import type { McpServer } from '@modelcontextprotocol/sdk/server/mcp.js'
 import { StdioServerTransport } from '@modelcontextprotocol/sdk/server/stdio.js'
 import type { Transport } from '@modelcontextprotocol/sdk/shared/transport.js'
 
-import { MacosComputerBackend } from './backends/macos/macos-computer-backend.js'
-import { ComputerUseService } from './computer-use/computer-use-service.js'
-import { createMcpServer } from './mcp/create-mcp-server.js'
+import { MacosComputerBackend } from './backends/macos/macos-computer-backend'
+import { ComputerUseService } from './computer-use/computer-use-service'
+import { createMcpServer } from './mcp/create-mcp-server'
 
 export function createMcpApplication(): McpServer {
   const backend = new MacosComputerBackend()

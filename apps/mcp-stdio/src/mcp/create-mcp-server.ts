@@ -1,7 +1,7 @@
-import { doctorInputSchema, doctorOutputSchema } from '@computer-use-for-agents/mcp'
+import { registerDoctorTool } from '@computer-use-for-agents/mcp'
 import { McpServer } from '@modelcontextprotocol/sdk/server/mcp.js'
 
-import type { ComputerUseService } from '../computer-use/computer-use-service.js'
+import type { ComputerUseService } from '../computer-use/computer-use-service'
 
 interface CreateMcpServerOptions {
   computerUse: ComputerUseService
@@ -13,28 +13,7 @@ export function createMcpServer({ computerUse }: CreateMcpServerOptions): McpSer
     version: '0.1.0',
   })
 
-  server.registerTool(
-    'doctor',
-    {
-      title: 'Check Computer Use',
-      description:
-        'Check whether the local runtime and required OS permissions are available. Makes no changes.',
-      inputSchema: doctorInputSchema,
-      outputSchema: doctorOutputSchema,
-      annotations: {
-        readOnlyHint: true,
-        openWorldHint: false,
-      },
-    },
-    async () => {
-      const status = await computerUse.doctor()
-
-      return {
-        content: [{ type: 'text', text: JSON.stringify(status) }],
-        structuredContent: { runtime: status },
-      }
-    },
-  )
+  registerDoctorTool({ server, doctor: computerUse.doctor() })
 
   return server
 }
