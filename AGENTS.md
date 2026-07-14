@@ -22,3 +22,10 @@
 - Node is managed only by pnpm through `devEngines.runtime`.
 - Native dependencies belong in `Package.swift`; prefer the Apple toolchain before adding one.
 - Do not add Effect TS until lifecycle or concurrency complexity justifies its programming model.
+
+## Web deployment
+
+- Cloudflare Workers Builds deploys `apps/web` after a push to `main` by running `pnpm --filter @computer-use-for-agents/web deploy` from the repository root.
+- Production release flow is commit, push `main`, then verify the Git-triggered Cloudflare deployment.
+- Do not run a manual production deployment. Use Wrangler manually only when the user explicitly asks to test the deployment path.
+- Local development and `wrangler deploy --dry-run` checks do not deploy and remain part of normal verification.

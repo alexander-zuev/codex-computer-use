@@ -34,7 +34,7 @@ It ships:
 
 | Component            | Responsibility                                                   |
 | -------------------- | ---------------------------------------------------------------- |
-| Codex plugin         | Installs and configures the complete release                     |
+| Codex plugin         | Bundles and configures the complete release                      |
 | Computer Use skill   | Teaches observation, action, recovery, and confirmation behavior |
 | TypeScript stdio MCP | Exposes tools, validates state, and orchestrates native actions  |
 | Signed Swift `.app`  | Uses macOS capture, accessibility, and input APIs                |
@@ -43,7 +43,7 @@ It ships:
 ```text
 MCP client
   → TypeScript stdio MCP
-  → versioned JSON-RPC over child-process pipes
+  → versioned JSON-RPC over protected local IPC
   → signed Swift background app
   → macOS Accessibility + ScreenCaptureKit + CGEvent
 ```
@@ -75,8 +75,8 @@ The plugin is the recommended distribution path, not a runtime dependency. The s
 
 ```text
 Install plugin
-  → start MCP
-  → install/verify signed app
+  → Codex starts the bundled MCP entrypoint
+  → MCP starts the signed app
   → grant Accessibility and Screen Recording
   → observe an app
   → perform an action
@@ -146,14 +146,14 @@ The app uses `LSUIElement=true` and has no normal window or Dock icon. Its stabl
 
 ### Internal protocol
 
-The MCP starts the native app as a child process and communicates through versioned JSON-RPC on stdin/stdout.
+The MCP launches the signed app through LaunchServices and communicates through versioned JSON-RPC on a protected per-user Unix socket. The app runs directly from the release bundle; nothing installs or copies it at runtime.
 
-- No TCP listener or Unix socket.
+- No TCP listener.
+- Socket access is restricted to the current user and authenticated per session.
 - Explicit protocol handshake and capability negotiation.
 - Request IDs and structured errors.
 - Bounded message and screenshot sizes.
-- stdout reserved for protocol; stderr reserved for diagnostics.
-- The child exits when the parent pipe closes.
+- The app exits when its MCP session ends or becomes stale.
 
 This is our protocol. It does not imitate OpenAI's private native protocol.
 
@@ -169,6 +169,39 @@ This is our protocol. It does not imitate OpenAI's private native protocol.
 - Screen lock and permission withdrawal stop interaction.
 - The native app accepts only the narrow UI capability protocol.
 - Uninstall leaves no running service.
+
+## Web design system
+
+The public website uses a restrained technical system. It should feel precise and native, not like a generic developer template.
+
+### Principles
+
+- Clarity before spectacle. One message and one primary action per section.
+- Pixels and dots represent raw computer state; they resolve into clean interface geometry.
+- Motion explains observation and action. It never decorates static artwork or competes with copy.
+- Large type is used for hierarchy, not to fill space. Supporting copy stays short and concrete.
+
+### Foundations
+
+| Token  | Value         | Use                                                           |
+| ------ | ------------- | ------------------------------------------------------------- |
+| Canvas | `#050505`     | Page and primary surfaces                                     |
+| Ink    | `#f4f4f0`     | Headlines, controls, resolved interface forms                 |
+| Muted  | `#92928d`     | Supporting copy and inactive state                            |
+| Line   | `#353532`     | Rules, frames, and structure                                  |
+| Signal | `#a8ff18`     | Active state, focus, and status only                          |
+| Sans   | Inter         | Product copy and navigation                                   |
+| Mono   | IBM Plex Mono | `macOS`, `MCP`, `OPEN SOURCE`, state labels, and `Apache 2.0` |
+
+Spacing follows a 4 px base scale. Content is capped at 1440 px with fluid 24–72 px gutters. Corners are small and functional: 2 px for controls, 12 px for interface surfaces. Borders are one pixel. Shadows and glass effects are not part of the system.
+
+### Components and motion
+
+- Primary links use an ink border with a signal square; signal-filled slabs are reserved for actual active state.
+- Interface illustrations use dots, short line segments, and sparse flat surfaces. They must not reproduce a reference cover or imitate a dashboard screenshot.
+- The cursor is the only continuous hero motion. Particles may resolve once per cycle to explain state becoming actionable.
+- Interaction transitions use 160–240 ms. Explanatory sequences may use up to 8 seconds and must support `prefers-reduced-motion`.
+- Focus is always visible with the signal color. Interactive targets are at least 44 px high.
 
 ## Repository
 
@@ -191,7 +224,7 @@ computer-use-for-agents/
 The stdio MCP uses a lightweight hexagonal boundary:
 
 ```text
-MCP server → Computer Use service → ComputerBackend → macOS runtime adapter
+MCP server → Computer Use service → ComputerBackend → macOS IPC adapter → signed app
 ```
 
 MCP transport code and macOS process code depend on the Computer Use service; the service imports neither. Generated release artifacts live outside source directories.
@@ -211,7 +244,7 @@ computer-use-for-agents/
   runtime/macos/ComputerUse.app
 ```
 
-The launcher selects the bundled Node runtime, verifies the signed app, installs it at a stable per-user location, and starts the MCP. Release artifacts are checksummed. GitHub Actions tests, signs, notarizes, assembles, and publishes them.
+The launcher selects the bundled Node runtime and replaces itself with the TypeScript MCP process. It never installs the app. The MCP launches the bundled signed app when needed. Users launch only their MCP client. Release artifacts are checksummed. GitHub Actions tests, signs, notarizes, assembles, and publishes them.
 
 ## Verification
 
