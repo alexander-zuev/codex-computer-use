@@ -9,18 +9,21 @@
   },
   "scripts": {
     "build": "tsdown src/index.ts --format esm --dts",
-    "lint": "oxlint src tests --quiet",
-    "lint:fix": "oxlint src tests --fix --quiet",
+    "lint": "oxlint src tests vitest.config.ts --quiet",
+    "lint:fix": "oxlint src tests vitest.config.ts --fix --quiet",
     "test": "vitest run",
+    "test:e2e": "vitest run --project e2e",
+    "test:integration": "vitest run --project integration",
+    "test:unit": "vitest run --project unit",
     "typecheck": "tsc --noEmit"
   },
   "dependencies": {
-    "@modelcontextprotocol/sdk": "catalog:",
-    "zod": "catalog:"
+    "@computer-use-for-agents/mcp": "workspace:*",
+    "@modelcontextprotocol/sdk": "catalog:"
   },
   "devDependencies": {
     "@types/node": "catalog:",
-    "tsdown": "^0.22.5",
+    "tsdown": "catalog:",
     "typescript": "catalog:",
     "vitest": "catalog:"
   }

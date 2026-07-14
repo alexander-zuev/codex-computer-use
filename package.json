@@ -8,7 +8,8 @@
   "scripts": {
     "build": "pnpm build:mcp && pnpm build:macos",
     "build:macos": "swift build --package-path apps/macos-runtime",
-    "build:mcp": "pnpm --filter @computer-use-for-agents/mcp-stdio build",
+    "build:mcp": "pnpm build:mcp-package && pnpm --filter @computer-use-for-agents/mcp-stdio build",
+    "build:mcp-package": "pnpm --filter @computer-use-for-agents/mcp build",
     "format": "pnpm format:mcp && pnpm format:macos",
     "format:check": "pnpm format:check:mcp && pnpm format:check:macos",
     "format:check:macos": "swift format lint --strict --recursive apps/macos-runtime/Package.swift apps/macos-runtime/Sources apps/macos-runtime/Tests",
@@ -23,10 +24,11 @@
     "prepare": "husky",
     "test": "pnpm test:mcp && pnpm test:macos",
     "test:macos": "swift test --package-path apps/macos-runtime",
-    "test:mcp": "pnpm --filter @computer-use-for-agents/mcp-stdio test",
+    "test:mcp": "pnpm build:mcp-package && pnpm --filter @computer-use-for-agents/mcp-stdio test",
     "typecheck": "pnpm typecheck:mcp && pnpm typecheck:macos",
     "typecheck:macos": "swift build --package-path apps/macos-runtime -Xswiftc -warnings-as-errors",
-    "typecheck:mcp": "pnpm --filter @computer-use-for-agents/mcp-stdio typecheck"
+    "typecheck:mcp": "pnpm typecheck:mcp-package && pnpm build:mcp-package && pnpm --filter @computer-use-for-agents/mcp-stdio typecheck",
+    "typecheck:mcp-package": "pnpm --filter @computer-use-for-agents/mcp typecheck"
   },
   "devDependencies": {
     "husky": "catalog:",

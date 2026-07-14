@@ -27,6 +27,9 @@ catalogs:
     oxlint-tsgolint:
       specifier: ^0.24.0
       version: 0.24.0
+    tsdown:
+      specifier: ^0.22.5
+      version: 0.22.5
     typescript:
       specifier: ^7.0.2
       version: 7.0.2
@@ -68,18 +71,18 @@ importers:
 
   apps/mcp-stdio:
     dependencies:
+      '@computer-use-for-agents/mcp':
+        specifier: workspace:*
+        version: link:../../packages/mcp
       '@modelcontextprotocol/sdk':
         specifier: 'catalog:'
         version: 1.29.0(zod@4.4.3)
-      zod:
-        specifier: 'catalog:'
-        version: 4.4.3
     devDependencies:
       '@types/node':
         specifier: 'catalog:'
         version: 26.1.1
       tsdown:
-        specifier: ^0.22.5
+        specifier: 'catalog:'
         version: 0.22.5(typescript@7.0.2)
       typescript:
         specifier: 'catalog:'
@@ -93,6 +96,22 @@ importers:
       wrangler:
         specifier: 'catalog:'
         version: 4.110.0
+
+  packages/mcp:
+    dependencies:
+      zod:
+        specifier: 'catalog:'
+        version: 4.4.3
+    devDependencies:
+      '@modelcontextprotocol/sdk':
+        specifier: 'catalog:'
+        version: 1.29.0(zod@4.4.3)
+      tsdown:
+        specifier: 'catalog:'
+        version: 0.22.5(typescript@7.0.2)
+      typescript:
+        specifier: 'catalog:'
+        version: 7.0.2
 
 packages:
 
