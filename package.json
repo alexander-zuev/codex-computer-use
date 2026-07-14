@@ -1,9 +1,55 @@
 {
-  "name": "codex-computer-use",
+  "name": "computer-use-for-agents",
   "version": "0.1.0",
   "private": true,
-  "description": "App-free Computer Use for Codex CLI on macOS and Linux",
+  "description": "Open-source Computer Use for AI agents",
   "license": "Apache-2.0",
-  "packageManager": "pnpm@11.12.0",
-  "type": "module"
+  "type": "module",
+  "scripts": {
+    "build": "pnpm build:mcp && pnpm build:macos",
+    "build:macos": "swift build --package-path apps/macos-runtime",
+    "build:mcp": "pnpm --filter @computer-use-for-agents/mcp-server build",
+    "format": "pnpm format:mcp && pnpm format:macos",
+    "format:check": "pnpm format:check:mcp && pnpm format:check:macos",
+    "format:check:macos": "swift format lint --strict --recursive apps/macos-runtime/Package.swift apps/macos-runtime/Sources apps/macos-runtime/Tests",
+    "format:check:mcp": "oxfmt --check .",
+    "format:macos": "swift format --in-place --recursive apps/macos-runtime/Package.swift apps/macos-runtime/Sources apps/macos-runtime/Tests",
+    "format:mcp": "oxfmt --write .",
+    "lint": "pnpm lint:mcp && pnpm lint:macos",
+    "lint:fix": "pnpm lint:fix:mcp && pnpm format:macos",
+    "lint:fix:mcp": "oxlint . --fix --quiet",
+    "lint:macos": "swift format lint --strict --recursive apps/macos-runtime/Package.swift apps/macos-runtime/Sources apps/macos-runtime/Tests",
+    "lint:mcp": "oxlint . --quiet",
+    "prepare": "husky",
+    "test": "pnpm test:mcp && pnpm test:macos",
+    "test:macos": "swift test --package-path apps/macos-runtime",
+    "test:mcp": "pnpm --filter @computer-use-for-agents/mcp-server test",
+    "typecheck": "pnpm typecheck:mcp && pnpm typecheck:macos",
+    "typecheck:macos": "swift build --package-path apps/macos-runtime -Xswiftc -warnings-as-errors",
+    "typecheck:mcp": "pnpm --filter @computer-use-for-agents/mcp-server typecheck"
+  },
+  "devDependencies": {
+    "husky": "catalog:",
+    "lint-staged": "catalog:",
+    "oxfmt": "catalog:",
+    "oxlint": "catalog:",
+    "oxlint-tsgolint": "catalog:",
+    "typescript": "catalog:"
+  },
+  "lint-staged": {
+    "*.{js,jsx,ts,tsx,mjs,cjs,mts,cts}": [
+      "oxfmt --write --no-error-on-unmatched-pattern",
+      "oxlint --fix"
+    ],
+    "*.{json,jsonc,yaml,yml,md,css}": "oxfmt --write --no-error-on-unmatched-pattern",
+    "*.swift": "swift format --in-place"
+  },
+  "devEngines": {
+    "runtime": {
+      "name": "node",
+      "version": "24.18.0",
+      "onFail": "download"
+    }
+  },
+  "packageManager": "pnpm@11.12.0"
 }

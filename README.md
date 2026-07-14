@@ -1,7 +1,7 @@
-# Codex Computer Use
+# 🖥️ Computer Use for Agents
 
-Open-source, app-free Computer Use for Codex CLI on macOS and Linux.
+Give any AI agent the ability to use a computer.
 
-The project is currently in the specification and architecture-investigation stage.
+Open-source Computer Use for macOS. Agents can observe applications, understand accessibility state, and control the keyboard and pointer through MCP—without Codex.app or ChatGPT.app.
 
-See [the specification](docs/spec.md).
+**Supported and tested:** Codex CLI

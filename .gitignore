@@ -1,4 +1,8 @@
-.DS_Store
 node_modules/
 dist/
-target/
+coverage/
+.build/
+.swiftpm/
+.DS_Store
+xcuserdata/
+DerivedData/
