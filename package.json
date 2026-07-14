@@ -1,0 +1,9 @@
+{
+  "name": "codex-computer-use",
+  "version": "0.1.0",
+  "private": true,
+  "description": "App-free Computer Use for Codex CLI on macOS and Linux",
+  "license": "Apache-2.0",
+  "packageManager": "pnpm@11.12.0",
+  "type": "module"
+}
