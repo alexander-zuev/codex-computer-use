@@ -1,3 +1,5 @@
+![Computer Use for Agents](docs/assets/readme-cover.png)
+
 # 🖥️ Computer Use for Agents
 
 Enable your AI agents to control your computer or give them a cloud one to control.

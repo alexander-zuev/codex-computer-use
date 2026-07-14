@@ -16,7 +16,7 @@ AI agent or harness
   observes and performs actions
         │
 Computer Use for Agents
-  MCP + portable core + native OS runtime
+  MCP stdio + native OS runtime
         │
 Computer session
   apps, windows, files, accounts, screen, and input
@@ -26,34 +26,19 @@ The programmatic user is an AI agent. The customer and operator is a human devel
 
 The project is infrastructure, not an agent or desktop client. It does not choose goals, run a model, or plan tasks.
 
-## Website
-
-The public website explains the local macOS product to human developers and directs them to the open-source repository. It is a static, progressively enhanced document: semantic HTML and standalone CSS, with no framework or client-side JavaScript requirement.
-
-```text
-Understand the product
-  → see observe → act → verify
-  → open the GitHub repository
-```
-
-The initial page includes a concise hero, the three-step product loop, and a repository call to action. The forthcoming 16:9 cover artwork will determine its own placement and set the final typography, color, and visual language.
-
-Cloudflare Workers serves the site directly from static assets with no Worker script. PostHog provides lightweight page and interaction analytics without session recording; local development does not emit analytics. Deployment has no backend, database, or migration requirement for the skeleton. Verification covers valid HTML, keyboard navigation, responsive layout, local/deployed asset delivery, and production-only analytics initialization.
-
 ## Initial release
 
 The first release lets Codex CLI and compatible MCP clients control the local Mac without Codex.app or ChatGPT.app.
 
 It ships:
 
-| Component            | Responsibility                                                     |
-| -------------------- | ------------------------------------------------------------------ |
-| Codex plugin         | Installs and configures the complete release                       |
-| Computer Use skill   | Teaches observation, action, recovery, and confirmation behavior   |
-| TypeScript stdio MCP | Exposes the public Computer Use tools                              |
-| Portable core        | Validates requests, tracks state, and normalizes platform behavior |
-| Signed Swift `.app`  | Uses macOS capture, accessibility, and input APIs                  |
-| Bundled Node runtime | Runs the trusted TypeScript MCP without a system Node dependency   |
+| Component            | Responsibility                                                   |
+| -------------------- | ---------------------------------------------------------------- |
+| Codex plugin         | Installs and configures the complete release                     |
+| Computer Use skill   | Teaches observation, action, recovery, and confirmation behavior |
+| TypeScript stdio MCP | Exposes tools, validates state, and orchestrates native actions  |
+| Signed Swift `.app`  | Uses macOS capture, accessibility, and input APIs                |
+| Bundled Node runtime | Runs the trusted TypeScript MCP without a system Node dependency |
 
 ```text
 MCP client
@@ -138,7 +123,7 @@ Actions are serialized. Coordinate actions require screenshot dimensions and bou
 
 ## Runtime responsibilities
 
-### TypeScript MCP and core
+### TypeScript MCP
 
 - MCP initialization, tools, annotations, and elicitation.
 - Zod v4 boundary validation and JSON serialization.
@@ -187,22 +172,29 @@ This is our protocol. It does not imitate OpenAI's private native protocol.
 
 ## Repository
 
-pnpm orchestrates the TypeScript workspace and release tooling. Swift Package Manager and Xcode build the native app.
+pnpm orchestrates the TypeScript workspace and release tooling. Swift Package Manager and Xcode build the native app. No shared package exists until multiple applications need the same implementation.
 
 ```text
 computer-use-for-agents/
   apps/
-    mcp-server/       # TypeScript stdio adapter
+    mcp-stdio/        # local MCP over stdio
     macos-runtime/    # Swift background app
-    release-cli/      # assembly, signing, and notarization
-  packages/
-    core/             # schemas, sessions, protocol, errors
-    plugin/           # manifest, MCP config, skill, launcher
+    web/              # public website
+  integrations/
+    codex/            # plugin manifest, MCP config, skill, launcher
+  tools/
+    release/          # assembly, signing, and notarization
   docs/
     spec.md
 ```
 
-Dependency direction is `apps → packages`; apps never import other apps. Generated release artifacts live outside source packages.
+The stdio MCP uses a lightweight hexagonal boundary:
+
+```text
+MCP server → Computer Use service → ComputerBackend → macOS runtime adapter
+```
+
+MCP transport code and macOS process code depend on the Computer Use service; the service imports neither. Generated release artifacts live outside source directories.
 
 ## Installation and release
 
@@ -215,7 +207,7 @@ computer-use-for-agents/
   skills/computer-use/SKILL.md
   bin/computer-use
   runtime/node/<architecture>/node
-  runtime/mcp/mcp-server.js
+  runtime/mcp/mcp-stdio.js
   runtime/macos/ComputerUse.app
 ```
 
@@ -247,7 +239,8 @@ The public Computer Use contract stays stable while transports, execution modes,
 
 ```text
 Agent clients
-  ├─ direct MCP
+  ├─ local stdio MCP
+  ├─ hosted HTTP MCP
   ├─ portable local Code Mode
   └─ hosted Code Mode API
           │
@@ -263,6 +256,10 @@ Agent clients
 A later standalone Code Mode MCP can embed V8 by reusing or forking OpenAI's Apache-2.0 `codex-code-mode` crate. It remains client-neutral and does not require Codex, Node, or Docker. Model-written JavaScript receives only a typed, capability-limited Computer Use API.
 
 Direct MCP remains the compatibility, debugging, and foundation layer. Code Mode composes multiple observations and actions inside one outer tool call; it does not replace the native runtime.
+
+### Hosted MCP
+
+A future `apps/mcp-http` exposes the shared Computer Use contract over MCP Streamable HTTP. It is a separate application because authentication, tenancy, session persistence, and network security do not belong in the local stdio process. Shared code is extracted only when both applications need it.
 
 ### Hosted execution
 

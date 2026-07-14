@@ -1,5 +1,5 @@
 {
-  "name": "@computer-use-for-agents/mcp-server",
+  "name": "@computer-use-for-agents/mcp-stdio",
   "version": "0.1.0",
   "private": true,
   "type": "module",

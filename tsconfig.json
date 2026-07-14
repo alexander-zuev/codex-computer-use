@@ -1,7 +1,7 @@
 {
   "$schema": "https://json.schemastore.org/tsconfig",
   "files": [],
-  "references": [{ "path": "./apps/mcp-server" }],
+  "references": [{ "path": "./apps/mcp-stdio" }],
   "compilerOptions": {
     "target": "ES2024",
     "lib": ["ES2024"],
