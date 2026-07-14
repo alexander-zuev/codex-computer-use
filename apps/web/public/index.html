@@ -7,7 +7,7 @@
       name="description"
       content="Open-source Computer Use for macOS. Let AI agents observe and operate your Mac through MCP."
     />
-    <meta name="theme-color" content="#f3f1eb" />
+    <meta name="theme-color" content="#050505" />
     <title>Computer Use for Agents</title>
     <link rel="stylesheet" href="styles.css" />
     <script>
@@ -68,71 +68,70 @@
   <body>
     <a class="skip-link" href="#main-content">Skip to content</a>
 
-    <header class="site-header">
-      <a class="wordmark" href="/" aria-label="Computer Use for Agents home">
-        <span class="wordmark-mark" aria-hidden="true">CU</span>
-        <span>Computer Use for Agents</span>
-      </a>
+    <div class="page-shell">
+      <header class="site-header">
+        <a class="wordmark" href="/" aria-label="Computer Use for Agents home">
+          <span aria-hidden="true">CU</span>
+          Computer Use for Agents
+        </a>
 
-      <nav class="site-nav" aria-label="Primary navigation">
-        <a href="#how-it-works">How it works</a>
-        <a href="https://github.com/alexander-zuev/computer-use-for-agents" rel="noreferrer"
-          >GitHub</a
-        >
-      </nav>
-    </header>
+        <nav class="site-nav" aria-label="Primary navigation">
+          <a href="https://github.com/alexander-zuev/computer-use-for-agents" rel="noreferrer">
+            GitHub <span aria-hidden="true">↗</span>
+          </a>
+        </nav>
+      </header>
 
-    <main id="main-content">
-      <section class="hero" aria-labelledby="hero-title">
-        <div class="hero-copy">
-          <p class="eyebrow">Open-source · macOS · Codex CLI</p>
-          <h1 id="hero-title">Let Codex use your Mac. Keep yourself in control.</h1>
-          <p class="hero-summary">
-            Codex can see and interact with macOS apps through a local, supervised Computer Use
-            runtime.
-          </p>
+      <main id="main-content">
+        <section class="hero" aria-labelledby="hero-title">
+          <header class="hero-heading">
+            <p class="eyebrow">Open-source computer control for macOS</p>
+            <h1 id="hero-title">Let Codex<br />use your Mac.</h1>
+            <p class="control-statement"><span aria-hidden="true"></span>You stay in control.</p>
+            <svg class="cursor-accent" viewBox="0 0 74 92" aria-hidden="true">
+              <path d="M7 5V71L25 53L39 85L61 75L47 45H69Z" />
+              <path d="M7 5V71L25 53L39 85L61 75L47 45H69Z" />
+            </svg>
+          </header>
 
-          <div class="actions">
-            <a
-              class="button button-primary"
-              href="https://github.com/alexander-zuev/computer-use-for-agents"
-              rel="noreferrer"
-              >View on GitHub</a
-            >
+          <div class="hero-details">
+            <div class="hero-pitch">
+              <p>
+                Codex can observe apps, click, type, and navigate through a local Computer Use
+                runtime. You see every step.
+              </p>
+              <a
+                class="button"
+                href="https://github.com/alexander-zuev/computer-use-for-agents"
+                rel="noreferrer"
+              >
+                View on GitHub <span aria-hidden="true">↗</span>
+              </a>
+            </div>
+
+            <dl class="principles">
+              <div>
+                <dt>01 / Local</dt>
+                <dd>Runs on your Mac</dd>
+              </div>
+              <div>
+                <dt>02 / Fresh</dt>
+                <dd>Observes before acting</dd>
+              </div>
+              <div>
+                <dt>03 / Visible</dt>
+                <dd>Shows every action</dd>
+              </div>
+            </dl>
           </div>
-        </div>
-      </section>
+        </section>
+      </main>
 
-      <section class="section" id="how-it-works" aria-labelledby="product-title">
-        <div class="section-heading">
-          <p class="eyebrow">How it works</p>
-          <h2 id="product-title">Observe. Act. Verify.</h2>
-          <p>Codex acts only on state it has just observed, then checks what changed.</p>
-        </div>
-
-        <div class="feature-grid">
-          <article class="feature-card">
-            <span class="feature-number">01</span>
-            <h3>Observe</h3>
-            <p>Read the current app state.</p>
-          </article>
-          <article class="feature-card">
-            <span class="feature-number">02</span>
-            <h3>Act</h3>
-            <p>Click, type, scroll, and navigate.</p>
-          </article>
-          <article class="feature-card">
-            <span class="feature-number">03</span>
-            <h3>Verify</h3>
-            <p>Check fresh state after every action.</p>
-          </article>
-        </div>
-      </section>
-    </main>
-
-    <footer class="site-footer">
-      <span>Computer Use for Agents</span>
-      <span>Apache-2.0</span>
-    </footer>
+      <footer class="site-footer">
+        <span>Built for macOS</span>
+        <span>Codex CLI first</span>
+        <span>Apache-2.0</span>
+      </footer>
+    </div>
   </body>
 </html>
