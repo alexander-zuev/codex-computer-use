@@ -26,6 +26,20 @@ The programmatic user is an AI agent. The customer and operator is a human devel
 
 The project is infrastructure, not an agent or desktop client. It does not choose goals, run a model, or plan tasks.
 
+## Website
+
+The public website explains the local macOS product to human developers and directs them to the open-source repository. It is a static, progressively enhanced document: semantic HTML and standalone CSS, with no framework or client-side JavaScript requirement.
+
+```text
+Understand the product
+  → see observe → act → verify
+  → open the GitHub repository
+```
+
+The initial page includes a concise hero, the three-step product loop, and a repository call to action. The forthcoming 16:9 cover artwork will determine its own placement and set the final typography, color, and visual language.
+
+Cloudflare Workers serves the site directly from static assets with no Worker script. PostHog provides lightweight page and interaction analytics without session recording; local development does not emit analytics. Deployment has no backend, database, or migration requirement for the skeleton. Verification covers valid HTML, keyboard navigation, responsive layout, local/deployed asset delivery, and production-only analytics initialization.
+
 ## Initial release
 
 The first release lets Codex CLI and compatible MCP clients control the local Mac without Codex.app or ChatGPT.app.

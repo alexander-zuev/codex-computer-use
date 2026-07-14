@@ -1,0 +1,138 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta
+      name="description"
+      content="Open-source Computer Use for macOS. Let AI agents observe and operate your Mac through MCP."
+    />
+    <meta name="theme-color" content="#f3f1eb" />
+    <title>Computer Use for Agents</title>
+    <link rel="stylesheet" href="styles.css" />
+    <script>
+      !(function (t, e) {
+        var o, n, p, r
+        e.__SV ||
+          ((window.posthog = e),
+          (e._i = []),
+          (e.init = function (i, s, a) {
+            function g(t, e) {
+              var o = e.split('.')
+              ;(2 === o.length && ((t = t[o[0]]), (e = o[1])),
+                (t[e] = function () {
+                  t.push([e].concat(Array.prototype.slice.call(arguments, 0)))
+                }))
+            }
+            ;(((p = t.createElement('script')).type = 'text/javascript'),
+              (p.crossOrigin = 'anonymous'),
+              (p.async = true),
+              (p.src =
+                s.api_host.replace('.i.posthog.com', '-assets.i.posthog.com') + '/static/array.js'),
+              (r = t.getElementsByTagName('script')[0]).parentNode.insertBefore(p, r))
+            var u = e
+            for (
+              a !== undefined ? (u = e[a] = []) : (a = 'posthog'),
+                u.people = u.people || [],
+                u.toString = function (t) {
+                  var e = 'posthog'
+                  return (a !== 'posthog' && (e += '.' + a), t || (e += ' (stub)'), e)
+                },
+                u.people.toString = function () {
+                  return u.toString(1) + '.people (stub)'
+                },
+                o =
+                  'init capture register register_once register_for_session unregister unregister_for_session getFeatureFlag getFeatureFlagResult isFeatureEnabled reloadFeatureFlags updateEarlyAccessFeatureEnrollment getEarlyAccessFeatures on onFeatureFlags onSessionId getSurveys getActiveMatchingSurveys renderSurvey canRenderSurvey getNextSurveyStep identify setPersonProperties group resetGroups setPersonPropertiesForFlags resetPersonPropertiesForFlags setGroupPropertiesForFlags resetGroupPropertiesForFlags reset get_distinct_id getGroups get_session_id get_session_replay_url alias set_config startSessionRecording stopSessionRecording sessionRecordingStarted captureException loadToolbar get_property getSessionProperty createPersonProfile opt_in_capturing opt_out_capturing has_opted_in_capturing has_opted_out_capturing clear_opt_in_out_capturing debug'.split(
+                    ' ',
+                  ),
+                n = 0;
+              n < o.length;
+              n++
+            )
+              g(u, o[n])
+            e._i.push([i, s, a])
+          }),
+          (e.__SV = 1))
+      })(document, window.posthog || [])
+
+      if (window.location.protocol === 'https:') {
+        posthog.init('phc_pHUV6KoM8Ra6crYNSW29CYQCd4bsjxMq4Tmu4vsmNuaN', {
+          api_host: 'https://us.i.posthog.com',
+          defaults: '2026-05-30',
+          disable_session_recording: true,
+          person_profiles: 'identified_only',
+        })
+      }
+    </script>
+  </head>
+  <body>
+    <a class="skip-link" href="#main-content">Skip to content</a>
+
+    <header class="site-header">
+      <a class="wordmark" href="/" aria-label="Computer Use for Agents home">
+        <span class="wordmark-mark" aria-hidden="true">CU</span>
+        <span>Computer Use for Agents</span>
+      </a>
+
+      <nav class="site-nav" aria-label="Primary navigation">
+        <a href="#how-it-works">How it works</a>
+        <a href="https://github.com/alexander-zuev/computer-use-for-agents" rel="noreferrer"
+          >GitHub</a
+        >
+      </nav>
+    </header>
+
+    <main id="main-content">
+      <section class="hero" aria-labelledby="hero-title">
+        <div class="hero-copy">
+          <p class="eyebrow">Open-source · macOS · Codex CLI</p>
+          <h1 id="hero-title">Let Codex use your Mac. Keep yourself in control.</h1>
+          <p class="hero-summary">
+            Codex can see and interact with macOS apps through a local, supervised Computer Use
+            runtime.
+          </p>
+
+          <div class="actions">
+            <a
+              class="button button-primary"
+              href="https://github.com/alexander-zuev/computer-use-for-agents"
+              rel="noreferrer"
+              >View on GitHub</a
+            >
+          </div>
+        </div>
+      </section>
+
+      <section class="section" id="how-it-works" aria-labelledby="product-title">
+        <div class="section-heading">
+          <p class="eyebrow">How it works</p>
+          <h2 id="product-title">Observe. Act. Verify.</h2>
+          <p>Codex acts only on state it has just observed, then checks what changed.</p>
+        </div>
+
+        <div class="feature-grid">
+          <article class="feature-card">
+            <span class="feature-number">01</span>
+            <h3>Observe</h3>
+            <p>Read the current app state.</p>
+          </article>
+          <article class="feature-card">
+            <span class="feature-number">02</span>
+            <h3>Act</h3>
+            <p>Click, type, scroll, and navigate.</p>
+          </article>
+          <article class="feature-card">
+            <span class="feature-number">03</span>
+            <h3>Verify</h3>
+            <p>Check fresh state after every action.</p>
+          </article>
+        </div>
+      </section>
+    </main>
+
+    <footer class="site-footer">
+      <span>Computer Use for Agents</span>
+      <span>Apache-2.0</span>
+    </footer>
+  </body>
+</html>

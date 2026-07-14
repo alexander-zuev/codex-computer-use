@@ -1,6 +1,6 @@
 # 🖥️ Computer Use for Agents
 
-Give any AI agent the ability to use a computer.
+Enable your AI agents to control your computer or give them a cloud one to control.
 
 Open-source Computer Use for macOS. Agents can observe applications, understand accessibility state, and control the keyboard and pointer through MCP—without Codex.app or ChatGPT.app.
 
