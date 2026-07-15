@@ -1,7 +1,9 @@
-import type { Effect } from 'effect'
+import type { RuntimeStatus } from '@stdio/computer-use/runtime-status'
+import { Context, type Effect } from 'effect'
 
-import type { RuntimeStatus } from './runtime-status'
-
-export interface ComputerBackend {
-  getRuntimeStatus(): Effect.Effect<RuntimeStatus>
-}
+export class ComputerBackend extends Context.Tag('@cufa-ai/stdio/ComputerBackend')<
+  ComputerBackend,
+  {
+    readonly getRuntimeStatus: () => Effect.Effect<RuntimeStatus>
+  }
+>() {}

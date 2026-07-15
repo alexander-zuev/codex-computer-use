@@ -1,5 +1,5 @@
 {
-  "name": "computer-use-for-agents",
+  "name": "cufa-ai",
   "version": "0.1.0",
   "private": true,
   "description": "Open-source Computer Use for AI agents",
@@ -8,8 +8,9 @@
   "scripts": {
     "build": "pnpm build:mcp && pnpm build:macos",
     "build:macos": "swift build --package-path apps/macos-runtime",
-    "build:mcp": "pnpm build:mcp-package && pnpm --filter @computer-use-for-agents/mcp-stdio build",
-    "build:mcp-package": "pnpm --filter @computer-use-for-agents/mcp build",
+    "build:mcp": "turbo run build --filter=@cufa-ai/stdio...",
+    "build:mcp-package": "pnpm --filter @cufa-ai/mcp build",
+    "dev": "turbo watch dev --filter=@cufa-ai/stdio --ui=tui",
     "format": "pnpm format:mcp && pnpm format:macos",
     "format:check": "pnpm format:check:mcp && pnpm format:check:macos",
     "format:check:macos": "swift format lint --strict --recursive apps/macos-runtime/Package.swift apps/macos-runtime/Sources apps/macos-runtime/Tests",
@@ -20,15 +21,15 @@
     "lint:fix": "pnpm lint:fix:mcp && pnpm format:macos",
     "lint:fix:mcp": "oxlint . --fix --quiet",
     "lint:macos": "swift format lint --strict --recursive apps/macos-runtime/Package.swift apps/macos-runtime/Sources apps/macos-runtime/Tests",
-    "lint:mcp": "oxlint . --quiet",
+    "lint:mcp": "turbo run lint --filter=@cufa-ai/stdio...",
     "prepare": "husky",
     "test": "pnpm test:mcp && pnpm test:macos",
     "test:macos": "swift test --package-path apps/macos-runtime",
-    "test:mcp": "pnpm build:mcp-package && pnpm --filter @computer-use-for-agents/mcp-stdio test",
+    "test:mcp": "turbo run test --filter=@cufa-ai/stdio...",
     "typecheck": "pnpm typecheck:mcp && pnpm typecheck:macos",
     "typecheck:macos": "swift build --package-path apps/macos-runtime -Xswiftc -warnings-as-errors",
-    "typecheck:mcp": "pnpm typecheck:mcp-package && pnpm build:mcp-package && pnpm --filter @computer-use-for-agents/mcp-stdio typecheck",
-    "typecheck:mcp-package": "pnpm --filter @computer-use-for-agents/mcp typecheck"
+    "typecheck:mcp": "turbo run typecheck --filter=@cufa-ai/stdio...",
+    "typecheck:mcp-package": "pnpm --filter @cufa-ai/mcp typecheck"
   },
   "devDependencies": {
     "husky": "catalog:",
@@ -36,6 +37,7 @@
     "oxfmt": "catalog:",
     "oxlint": "catalog:",
     "oxlint-tsgolint": "catalog:",
+    "turbo": "catalog:",
     "typescript": "catalog:"
   },
   "lint-staged": {

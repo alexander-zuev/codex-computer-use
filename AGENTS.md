@@ -25,7 +25,7 @@
 
 ## Web deployment
 
-- Cloudflare Workers Builds deploys `apps/web` after a push to `main` by running `pnpm --filter @computer-use-for-agents/web deploy` from the repository root.
+- Cloudflare Workers Builds deploys `apps/web` after a push to `main` by running `pnpm --filter @cufa-ai/web deploy` from the repository root.
 - Production release flow is commit, push `main`, then verify the Git-triggered Cloudflare deployment.
 - Do not run a manual production deployment. Use Wrangler manually only when the user explicitly asks to test the deployment path.
 - Local development and `wrangler deploy --dry-run` checks do not deploy and remain part of normal verification.

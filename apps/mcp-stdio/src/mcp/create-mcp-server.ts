@@ -1,19 +1,24 @@
-import { registerDoctorTool } from '@computer-use-for-agents/mcp'
 import { McpServer } from '@modelcontextprotocol/sdk/server/mcp.js'
-
-import type { ComputerUseService } from '../computer-use/computer-use-service'
+import type { ComputerUseService } from '@stdio/computer-use/computer-use-service'
+import type { RunEffect } from '@stdio/mcp/run-effect'
+import { createToolRegistry } from '@stdio/mcp/tool-registry'
 
 interface CreateMcpServerOptions {
   computerUse: ComputerUseService
+  runEffect: RunEffect
 }
 
-export function createMcpServer({ computerUse }: CreateMcpServerOptions): McpServer {
-  const server = new McpServer({
-    name: 'computer-use-for-agents',
-    version: '0.1.0',
-  })
+export const mcpServerInfo = {
+  name: 'cufa-ai',
+  version: '0.1.0',
+} as const
 
-  registerDoctorTool({ server, doctor: computerUse.doctor() })
+export function createMcpServer({ computerUse, runEffect }: CreateMcpServerOptions): McpServer {
+  const server = new McpServer(mcpServerInfo)
+
+  for (const { definition, handler } of createToolRegistry({ computerUse, runEffect })) {
+    server.registerTool(definition.name, definition.configuration, handler)
+  }
 
   return server
 }

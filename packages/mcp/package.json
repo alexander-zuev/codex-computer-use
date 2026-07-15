@@ -1,5 +1,5 @@
 {
-  "name": "@computer-use-for-agents/mcp",
+  "name": "@cufa-ai/mcp",
   "version": "0.1.0",
   "private": true,
   "type": "module",
@@ -8,13 +8,12 @@
     "default": "./dist/index.mjs"
   },
   "scripts": {
-    "build": "tsdown src/index.ts --format esm --dts",
-    "lint": "oxlint src --quiet",
-    "lint:fix": "oxlint src --fix --quiet",
+    "build": "tsdown",
+    "lint": "oxlint src tsdown.config.ts --quiet",
+    "lint:fix": "oxlint src tsdown.config.ts --fix --quiet",
     "typecheck": "tsc --noEmit"
   },
   "dependencies": {
-    "effect": "catalog:",
     "zod": "catalog:"
   },
   "devDependencies": {

@@ -1,29 +1,26 @@
-import type { McpServer } from '@modelcontextprotocol/sdk/server/mcp.js'
-import { StdioServerTransport } from '@modelcontextprotocol/sdk/server/stdio.js'
-import type { Transport } from '@modelcontextprotocol/sdk/shared/transport.js'
+import { serveStdioMcp } from '@stdio/mcp/serve-stdio-mcp'
+import { MainLive } from '@stdio/runtime/app'
+import { StderrLoggerLive } from '@stdio/runtime/logger'
+import { Cause, Effect } from 'effect'
 
-import { MacosComputerBackend } from './backends/macos/macos-computer-backend'
-import { ComputerUseService } from './computer-use/computer-use-service'
-import { createMcpServer } from './mcp/create-mcp-server'
-
-export function createMcpApplication(): McpServer {
-  const backend = new MacosComputerBackend()
-  const computerUse = new ComputerUseService(backend)
-
-  return createMcpServer({ computerUse })
-}
-
-export async function startMcpServer(transport: Transport): Promise<McpServer> {
-  const server = createMcpApplication()
-
-  await server.connect(transport)
-
-  return server
-}
+/** Runs the stdio server and converts unhandled failures into one fatal process-level log. */
+const main = serveStdioMcp().pipe(
+  Effect.provide(MainLive),
+  Effect.catchAllCause((cause) =>
+    Cause.isInterruptedOnly(cause)
+      ? Effect.void
+      : Effect.logFatal('mcp_server_failed').pipe(
+          Effect.annotateLogs({ cause: Cause.pretty(cause), transport: 'stdio' }),
+          Effect.zipRight(
+            Effect.sync(() => {
+              process.exitCode = 1
+            }),
+          ),
+        ),
+  ),
+  Effect.provide(StderrLoggerLive),
+)
 
 if (import.meta.main) {
-  startMcpServer(new StdioServerTransport()).catch((error: unknown) => {
-    console.error(error)
-    process.exitCode = 1
-  })
+  void Effect.runPromise(main)
 }

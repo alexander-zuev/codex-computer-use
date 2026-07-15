@@ -1,4 +1,5 @@
 node_modules/
+.turbo/
 dist/
 coverage/
 .build/
@@ -6,4 +7,5 @@ coverage/
 .DS_Store
 xcuserdata/
 DerivedData/
+.env.keys
 docs/assets/cover-concepts/

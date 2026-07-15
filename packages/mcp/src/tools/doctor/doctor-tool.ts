@@ -1,34 +1,39 @@
-import { McpServer } from '@modelcontextprotocol/sdk/server/mcp.js'
-import { Effect } from 'effect'
+import type { ToolAnnotations } from '@modelcontextprotocol/sdk/types.js'
+import { z } from 'zod'
 
-import { doctorInputSchema, doctorOutputSchema, type RuntimeStatus } from './doctor-schemas'
+export const runtimeStatusSchema = z.discriminatedUnion('status', [
+  z.strictObject({
+    status: z.literal('ready'),
+    platform: z.literal('macos'),
+  }),
+  z.strictObject({
+    status: z.literal('unavailable'),
+    platform: z.literal('macos'),
+    reason: z.literal('not_implemented'),
+  }),
+])
 
-interface RegisterDoctorToolOptions {
-  server: McpServer
-  doctor: Effect.Effect<RuntimeStatus>
-}
+export const doctorInputSchema = z.strictObject({})
 
-export function registerDoctorTool({ server, doctor }: RegisterDoctorToolOptions): void {
-  server.registerTool(
-    'doctor',
-    {
-      title: 'Check Computer Use',
-      description:
-        'Check whether the local runtime and required OS permissions are available. Makes no changes.',
-      inputSchema: doctorInputSchema,
-      outputSchema: doctorOutputSchema,
-      annotations: {
-        readOnlyHint: true,
-        openWorldHint: false,
-      },
-    },
-    async () => {
-      const status = await Effect.runPromise(doctor)
+export const doctorOutputSchema = z.strictObject({
+  runtime: runtimeStatusSchema,
+})
 
-      return {
-        content: [{ type: 'text', text: JSON.stringify(status) }],
-        structuredContent: { runtime: status },
-      }
-    },
-  )
-}
+export const doctorTool = {
+  name: 'doctor',
+  configuration: {
+    title: 'Check Computer Use',
+    description:
+      'Check whether the local runtime and required OS permissions are available. Makes no changes.',
+    inputSchema: doctorInputSchema,
+    outputSchema: doctorOutputSchema,
+    annotations: {
+      readOnlyHint: true,
+      openWorldHint: false,
+    } satisfies ToolAnnotations,
+  },
+} as const
+
+export type RuntimeStatus = z.infer<typeof runtimeStatusSchema>
+export type DoctorInput = z.infer<typeof doctorInputSchema>
+export type DoctorOutput = z.infer<typeof doctorOutputSchema>

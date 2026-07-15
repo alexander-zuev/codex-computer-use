@@ -1,12 +1,19 @@
-import type { Effect } from 'effect'
+import { ComputerBackend } from '@stdio/computer-use/computer-backend'
+import type { RuntimeStatus } from '@stdio/computer-use/runtime-status'
+import { Context, Effect, Layer } from 'effect'
 
-import type { ComputerBackend } from './computer-backend'
-import type { RuntimeStatus } from './runtime-status'
-
-export class ComputerUseService {
-  constructor(private readonly backend: ComputerBackend) {}
-
-  doctor(): Effect.Effect<RuntimeStatus> {
-    return this.backend.getRuntimeStatus()
+export class ComputerUse extends Context.Tag('@cufa-ai/stdio/ComputerUse')<
+  ComputerUse,
+  {
+    readonly getRuntimeStatus: () => Effect.Effect<RuntimeStatus>
   }
-}
+>() {}
+
+export type ComputerUseService = Context.Tag.Service<ComputerUse>
+
+export const ComputerUseLive = Layer.effect(
+  ComputerUse,
+  Effect.map(ComputerBackend, (backend) => ({
+    getRuntimeStatus: backend.getRuntimeStatus,
+  })),
+)

@@ -127,11 +127,25 @@ Actions are serialized. Coordinate actions require screenshot dimensions and bou
 
 - MCP initialization, tools, annotations, and elicitation.
 - Zod v4 boundary validation and JSON serialization.
+- Effect owns dependency construction, typed failures, concurrency, and resource scopes.
 - Session lifecycle and capability negotiation.
 - State and element ID validation.
 - One serialized action queue per session.
 - Native process lifecycle and normalized errors.
 - Screenshot conversion to MCP image content.
+
+The executable entrypoint composes production Layers and runs one fully provided Effect. MCP SDK
+callbacks execute through the runtime captured inside the server scope; inner services and tools do
+not start independent runtimes. Configuration is loaded once into an immutable `AppConfig` service.
+`LOG_LEVEL` uses Effect's log-level parser and defaults to `INFO`.
+
+The stdio adapter treats stdin completion as session termination. It interrupts the scoped MCP
+program so server and native-process finalizers complete before the Node process exits.
+
+Application code uses Effect Logger with structured annotations and spans. The live logger writes
+every level to stderr because stdout is reserved exclusively for MCP JSON-RPC. Fatal bootstrap
+reporting also uses stderr and remains available when configuration or logger construction fails.
+Logs never include typed text, accessibility content, or screenshots.
 
 ### Swift app
 
@@ -208,7 +222,7 @@ Spacing follows a 4 px base scale. Content is capped at 1440 px with fluid 24–
 pnpm orchestrates the TypeScript workspace and release tooling. Swift Package Manager and Xcode build the native app. No shared package exists until multiple applications need the same implementation.
 
 ```text
-computer-use-for-agents/
+cufa-ai/
   apps/
     mcp-stdio/        # local MCP over stdio
     macos-runtime/    # Swift background app
@@ -221,20 +235,23 @@ computer-use-for-agents/
     spec.md
 ```
 
-The stdio MCP uses a lightweight hexagonal boundary:
+The stdio MCP uses Effect Layers to construct a lightweight hexagonal boundary:
 
 ```text
+AppConfig → Logger
 MCP server → Computer Use service → ComputerBackend → macOS IPC adapter → signed app
 ```
 
-MCP transport code and macOS process code depend on the Computer Use service; the service imports neither. Generated release artifacts live outside source directories.
+MCP transport code and macOS process code depend on the Computer Use service; the service imports
+neither. Production and test implementations are supplied through the same service tags. Generated
+release artifacts live outside source directories.
 
 ## Installation and release
 
 The released plugin contains:
 
 ```text
-computer-use-for-agents/
+cufa-ai/
   .codex-plugin/plugin.json
   .mcp.json
   skills/computer-use/SKILL.md
