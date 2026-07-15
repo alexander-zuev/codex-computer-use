@@ -1,6 +1,6 @@
 import { AppConfig } from '@stdio/runtime/config'
 import { LoggerLive } from '@stdio/runtime/logger'
-import { Effect, Layer, LogLevel } from 'effect'
+import { Effect, Layer } from 'effect'
 import { afterEach, describe, expect, test, vi } from 'vitest'
 
 afterEach(() => {
@@ -11,13 +11,11 @@ describe('LoggerLive', () => {
   test('writes allowed logs only to stderr', async () => {
     const stderr = vi.spyOn(console, 'error').mockImplementation(() => undefined)
     const stdout = vi.spyOn(console, 'log').mockImplementation(() => undefined)
-    const layer = LoggerLive.pipe(
-      Layer.provide(Layer.succeed(AppConfig, { logLevel: LogLevel.Info })),
-    )
+    const layer = LoggerLive.pipe(Layer.provide(Layer.succeed(AppConfig, { logLevel: 'Info' })))
 
     await Effect.runPromise(
       Effect.logDebug('hidden').pipe(
-        Effect.zipRight(Effect.logInfo('ready')),
+        Effect.andThen(Effect.logInfo('ready')),
         Effect.annotateLogs({ component: 'mcp' }),
         Effect.provide(layer),
       ),

@@ -9,7 +9,7 @@
   },
   "scripts": {
     "build": "tsdown",
-    "dev": "dotenvx run -- node dist/index.mjs",
+    "dev": "dotenvx run -- tsx src/index.ts",
     "lint": "oxlint src tests tsdown.config.ts vitest.config.ts --quiet",
     "lint:fix": "oxlint src tests tsdown.config.ts vitest.config.ts --fix --quiet",
     "test": "vitest run",
@@ -18,10 +18,12 @@
     "test:unit": "vitest run --project unit",
     "secret:set": "dotenvx set -f .env",
     "secret:show": "dotenvx get -f .env",
+    "start": "dotenvx run -- node dist/index.mjs",
     "typecheck": "tsc --noEmit"
   },
   "dependencies": {
     "@cufa-ai/mcp": "workspace:*",
+    "@effect/platform-node": "catalog:",
     "@modelcontextprotocol/sdk": "catalog:",
     "effect": "catalog:"
   },
@@ -29,6 +31,7 @@
     "@dotenvx/dotenvx": "catalog:",
     "@types/node": "catalog:",
     "tsdown": "catalog:",
+    "tsx": "catalog:",
     "typescript": "catalog:",
     "vitest": "catalog:"
   }

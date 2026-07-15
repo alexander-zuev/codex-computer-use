@@ -1,26 +1,18 @@
+import { NodeRuntime } from '@effect/platform-node'
 import { serveStdioMcp } from '@stdio/mcp/serve-stdio-mcp'
 import { MainLive } from '@stdio/runtime/app'
-import { StderrLoggerLive } from '@stdio/runtime/logger'
-import { Cause, Effect } from 'effect'
+import { Cause, Console, Effect } from 'effect'
 
-/** Runs the stdio server and converts unhandled failures into one fatal process-level log. */
+/** Runs the stdio server and reports unhandled failures once at the process boundary. */
 const main = serveStdioMcp().pipe(
   Effect.provide(MainLive),
-  Effect.catchAllCause((cause) =>
-    Cause.isInterruptedOnly(cause)
+  Effect.tapCause((cause) =>
+    Cause.hasInterruptsOnly(cause)
       ? Effect.void
-      : Effect.logFatal('mcp_server_failed').pipe(
-          Effect.annotateLogs({ cause: Cause.pretty(cause), transport: 'stdio' }),
-          Effect.zipRight(
-            Effect.sync(() => {
-              process.exitCode = 1
-            }),
-          ),
-        ),
+      : Console.error('mcp_server_failed', Cause.pretty(cause)),
   ),
-  Effect.provide(StderrLoggerLive),
 )
 
 if (import.meta.main) {
-  void Effect.runPromise(main)
+  NodeRuntime.runMain(main, { disableErrorReporting: true })
 }

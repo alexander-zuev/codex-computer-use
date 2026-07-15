@@ -8,7 +8,7 @@ import { describe, expect, test } from 'vitest'
 
 const TestLive = Layer.merge(
   ComputerUseLive.pipe(Layer.provide(MacosComputerBackendLive)),
-  Logger.replace(Logger.defaultLogger, Logger.none),
+  Logger.layer([]),
 )
 
 describe('serveStdioMcp', () => {

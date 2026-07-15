@@ -16,7 +16,7 @@ export const test = baseTest.extend<{ client: Client }>({
     const [clientTransport, serverTransport] = InMemoryTransport.createLinkedPair()
     const TestLive = Layer.merge(
       ComputerUseLive.pipe(Layer.provide(MacosComputerBackendLive)),
-      Logger.replace(Logger.defaultLogger, Logger.none),
+      Logger.layer([]),
     )
     const server = Effect.runPromise(serveMcp(serverTransport).pipe(Effect.provide(TestLive)))
 

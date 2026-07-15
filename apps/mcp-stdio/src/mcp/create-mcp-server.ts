@@ -1,11 +1,11 @@
 import { McpServer } from '@modelcontextprotocol/sdk/server/mcp.js'
 import type { ComputerUseService } from '@stdio/computer-use/computer-use-service'
-import type { RunEffect } from '@stdio/mcp/run-effect'
-import { createToolRegistry } from '@stdio/mcp/tool-registry'
+import type { ToolExecutor } from '@stdio/mcp/tool-executor'
+import { createToolRegistry } from '@stdio/mcp/tools/tool-registry'
 
 interface CreateMcpServerOptions {
   computerUse: ComputerUseService
-  runEffect: RunEffect
+  executeTool: ToolExecutor
 }
 
 export const mcpServerInfo = {
@@ -13,10 +13,10 @@ export const mcpServerInfo = {
   version: '0.1.0',
 } as const
 
-export function createMcpServer({ computerUse, runEffect }: CreateMcpServerOptions): McpServer {
+export function createMcpServer({ computerUse, executeTool }: CreateMcpServerOptions): McpServer {
   const server = new McpServer(mcpServerInfo)
 
-  for (const { definition, handler } of createToolRegistry({ computerUse, runEffect })) {
+  for (const { definition, handler } of createToolRegistry({ computerUse, executeTool })) {
     server.registerTool(definition.name, definition.configuration, handler)
   }
 

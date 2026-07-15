@@ -1,11 +1,11 @@
 import { AppConfig, AppConfigLive } from '@stdio/runtime/config'
-import { ConfigProvider, Effect, Exit, Layer, LogLevel } from 'effect'
+import { ConfigProvider, Effect, Exit } from 'effect'
 import { describe, expect, test } from 'vitest'
 
 function loadConfig(values: Map<string, string>) {
   return AppConfig.pipe(
     Effect.provide(AppConfigLive),
-    Effect.provide(Layer.setConfigProvider(ConfigProvider.fromMap(values))),
+    Effect.provide(ConfigProvider.layer(ConfigProvider.fromUnknown(Object.fromEntries(values)))),
   )
 }
 
@@ -13,13 +13,13 @@ describe('AppConfigLive', () => {
   test('defaults the log level to info', async () => {
     const config = await Effect.runPromise(loadConfig(new Map()))
 
-    expect(config.logLevel).toBe(LogLevel.Info)
+    expect(config.logLevel).toBe('Info')
   })
 
   test('loads a configured log level', async () => {
-    const config = await Effect.runPromise(loadConfig(new Map([['LOG_LEVEL', 'DEBUG']])))
+    const config = await Effect.runPromise(loadConfig(new Map([['LOG_LEVEL', 'Debug']])))
 
-    expect(config.logLevel).toBe(LogLevel.Debug)
+    expect(config.logLevel).toBe('Debug')
   })
 
   test('rejects an invalid log level', async () => {

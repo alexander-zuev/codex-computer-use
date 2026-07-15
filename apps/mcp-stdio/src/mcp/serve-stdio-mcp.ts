@@ -2,7 +2,8 @@ import type { Readable, Writable } from 'node:stream'
 
 import { StdioServerTransport } from '@modelcontextprotocol/sdk/server/stdio.js'
 import type { ComputerUse } from '@stdio/computer-use/computer-use-service'
-import { type McpServerConnectionError, serveMcp } from '@stdio/mcp/serve-mcp'
+import { serveMcp } from '@stdio/mcp/serve-mcp'
+import type { McpServerConnectionError } from '@stdio/runtime/errors'
 import { Effect } from 'effect'
 
 function waitForEnd(stdin: Readable): Effect.Effect<void> {
@@ -10,7 +11,7 @@ function waitForEnd(stdin: Readable): Effect.Effect<void> {
     return Effect.void
   }
 
-  return Effect.async<void>((resume) => {
+  return Effect.callback<void>((resume) => {
     const onEnd = () => resume(Effect.void)
 
     stdin.once('end', onEnd)

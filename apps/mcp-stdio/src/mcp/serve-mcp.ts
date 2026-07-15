@@ -2,20 +2,15 @@ import type { McpServer } from '@modelcontextprotocol/sdk/server/mcp.js'
 import type { Transport } from '@modelcontextprotocol/sdk/shared/transport.js'
 import { ComputerUse } from '@stdio/computer-use/computer-use-service'
 import { createMcpServer, mcpServerInfo } from '@stdio/mcp/create-mcp-server'
-import type { RunEffect } from '@stdio/mcp/run-effect'
-import { Data, Effect, Runtime } from 'effect'
+import { createToolExecutor } from '@stdio/mcp/tool-executor'
+import { McpServerCloseError, McpServerConnectionError } from '@stdio/runtime/errors'
+import { Effect } from 'effect'
 
-export class McpServerConnectionError extends Data.TaggedError('McpServerConnectionError')<{
-  readonly cause: unknown
-}> {}
-
-class McpServerCloseError extends Data.TaggedError('McpServerCloseError')<{
-  readonly cause: unknown
-}> {}
+type RunProgram = <A, E>(program: Effect.Effect<A, E>) => Promise<A>
 
 function configureLifecycle(
   server: McpServer,
-  runEffect: RunEffect,
+  runProgram: RunProgram,
   transportName: string,
 ): Effect.Effect<Promise<void>> {
   return Effect.sync(
@@ -31,14 +26,14 @@ function configureLifecycle(
                   clientVersion: client.version,
                 }
 
-          void runEffect(
+          void runProgram(
             Effect.logInfo('mcp_client_initialized').pipe(
               Effect.annotateLogs({ transport: transportName, ...clientMetadata }),
             ),
           )
         }
         server.server.onerror = (error) => {
-          void runEffect(
+          void runProgram(
             Effect.logError('mcp_server_transport_failed').pipe(
               Effect.annotateLogs({ error, transport: transportName }),
             ),
@@ -67,7 +62,7 @@ function releaseMcpServer(server: McpServer, transportName: string): Effect.Effe
     Effect.tap(() =>
       Effect.logInfo('mcp_server_stopped').pipe(Effect.annotateLogs({ transport: transportName })),
     ),
-    Effect.catchAll((error) => reportCloseFailure(error, transportName)),
+    Effect.catch((error) => reportCloseFailure(error, transportName)),
   )
 }
 
@@ -79,13 +74,13 @@ export function serveMcp(
   return Effect.scoped(
     Effect.gen(function* () {
       const computerUse = yield* ComputerUse
-      const runtime = yield* Effect.runtime()
-      const runEffect = Runtime.runPromise(runtime)
+      const services = yield* Effect.context<ComputerUse>()
+      const runProgram = Effect.runPromiseWith(services)
       const server = createMcpServer({
         computerUse,
-        runEffect,
+        executeTool: createToolExecutor(runProgram),
       })
-      const closeSignal = yield* configureLifecycle(server, runEffect, transportName)
+      const closeSignal = yield* configureLifecycle(server, runProgram, transportName)
 
       yield* Effect.acquireRelease(
         Effect.tryPromise({
@@ -94,7 +89,7 @@ export function serveMcp(
         }).pipe(
           Effect.tapError(() =>
             closeMcpServer(server).pipe(
-              Effect.catchAll((error) => reportCloseFailure(error, transportName)),
+              Effect.catch((error) => reportCloseFailure(error, transportName)),
             ),
           ),
           Effect.as(server),
