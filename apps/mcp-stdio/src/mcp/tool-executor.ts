@@ -1,50 +1,61 @@
 import type { CallToolResult } from '@modelcontextprotocol/sdk/types.js'
-import { Cause, Effect, Option } from 'effect'
+import { Cause, Effect } from 'effect'
 
-export interface ToolFailure {
+export interface ExpectedToolError {
+  readonly _tag: string
   readonly publicMessage: string
 }
 
-interface ToolExecution<A, E extends ToolFailure> {
-  readonly operation: Effect.Effect<A, E>
-  readonly onSuccess: (value: A) => CallToolResult
+interface ExecuteToolOptions<E extends ExpectedToolError> {
+  readonly toolName: string
+  readonly effect: Effect.Effect<CallToolResult, E>
 }
 
-type RunProgram = <A, E>(program: Effect.Effect<A, E>) => Promise<A>
+type RunEffect = <A>(effect: Effect.Effect<A>) => Promise<A>
 
 export interface ToolExecutor {
-  <A, E extends ToolFailure>(execution: ToolExecution<A, E>): Promise<CallToolResult>
+  <E extends ExpectedToolError>(options: ExecuteToolOptions<E>): Promise<CallToolResult>
 }
 
-const internalErrorResult: CallToolResult = {
+export function createToolSuccessResult<T extends Record<string, unknown>>(
+  output: T,
+): CallToolResult {
+  return {
+    content: [{ type: 'text', text: JSON.stringify(output) }],
+    structuredContent: output,
+  }
+}
+
+const unexpectedToolErrorResult: CallToolResult = {
   isError: true,
   content: [{ type: 'text', text: 'The tool could not complete the request.' }],
 }
 
-/** Executes tool programs and translates their outcomes to the MCP result contract. */
-export function createToolExecutor(runProgram: RunProgram): ToolExecutor {
-  return ({ operation, onSuccess }) =>
-    runProgram(
-      operation.pipe(
-        Effect.map(onSuccess),
-        Effect.matchCauseEffect({
-          onSuccess: Effect.succeed,
-          onFailure: (cause) => {
-            const failure = Cause.findErrorOption(cause)
+function expectedToolErrorResult(error: ExpectedToolError): CallToolResult {
+  return {
+    isError: true,
+    content: [{ type: 'text', text: error.publicMessage }],
+  }
+}
 
-            return Option.match(failure, {
-              onNone: () =>
-                Effect.logError('mcp_tool_unexpected_failure').pipe(Effect.as(internalErrorResult)),
-              onSome: ({ publicMessage }) =>
-                Effect.logWarning('mcp_tool_failed').pipe(
-                  Effect.as({
-                    isError: true,
-                    content: [{ type: 'text', text: publicMessage }],
-                  }),
-                ),
-            })
-          },
-        }),
-      ),
-    )
+function recoverToolFailure<E extends ExpectedToolError>(
+  toolName: string,
+  cause: Cause.Cause<E>,
+): Effect.Effect<CallToolResult> {
+  const reason = cause.reasons[0]
+
+  if (cause.reasons.length === 1 && reason && Cause.isFailReason(reason)) {
+    return Effect.succeed(expectedToolErrorResult(reason.error))
+  }
+
+  return Effect.logError('mcp_tool_unexpected_failure').pipe(
+    Effect.annotateLogs({ cause: Cause.pretty(cause), toolName }),
+    Effect.as(unexpectedToolErrorResult),
+  )
+}
+
+/** Executes tool programs and translates their outcomes to the MCP result contract. */
+export function createToolExecutor(runEffect: RunEffect): ToolExecutor {
+  return ({ toolName, effect }) =>
+    runEffect(effect.pipe(Effect.catchCause((cause) => recoverToolFailure(toolName, cause))))
 }

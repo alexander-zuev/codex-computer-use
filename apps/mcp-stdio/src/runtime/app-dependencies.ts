@@ -4,7 +4,8 @@ import { AppConfigLive } from '@stdio/runtime/config'
 import { LoggerLive } from '@stdio/runtime/logger'
 import { Layer } from 'effect'
 
-export const MainLive = Layer.merge(
+/** Composes the production services required by the stdio application. */
+export const AppDependencies = Layer.merge(
   ComputerUseLive.pipe(Layer.provide(MacosComputerBackendLive)),
   LoggerLive.pipe(Layer.provide(AppConfigLive)),
 )

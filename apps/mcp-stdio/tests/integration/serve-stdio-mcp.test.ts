@@ -2,7 +2,7 @@ import { PassThrough } from 'node:stream'
 
 import { MacosComputerBackendLive } from '@stdio/backends/macos/macos-computer-backend'
 import { ComputerUseLive } from '@stdio/computer-use/computer-use-service'
-import { serveStdioMcp } from '@stdio/mcp/serve-stdio-mcp'
+import { serveMcp } from '@stdio/mcp/serve-mcp'
 import { Effect, Layer, Logger } from 'effect'
 import { describe, expect, test } from 'vitest'
 
@@ -11,11 +11,11 @@ const TestLive = Layer.merge(
   Logger.layer([]),
 )
 
-describe('serveStdioMcp', () => {
+describe('serveMcp', () => {
   test('stops when stdin ends', async () => {
     const stdin = new PassThrough()
     const server = Effect.runPromise(
-      serveStdioMcp(stdin, new PassThrough()).pipe(Effect.provide(TestLive)),
+      serveMcp({ stdin, stdout: new PassThrough() }).pipe(Effect.provide(TestLive)),
     )
 
     stdin.end()

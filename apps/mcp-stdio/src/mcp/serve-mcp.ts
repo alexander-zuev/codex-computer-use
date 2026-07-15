@@ -1,110 +1,92 @@
-import type { McpServer } from '@modelcontextprotocol/sdk/server/mcp.js'
+import type { Readable, Writable } from 'node:stream'
+
+import { StdioServerTransport } from '@modelcontextprotocol/sdk/server/stdio.js'
 import type { Transport } from '@modelcontextprotocol/sdk/shared/transport.js'
 import { ComputerUse } from '@stdio/computer-use/computer-use-service'
 import { createMcpServer, mcpServerInfo } from '@stdio/mcp/create-mcp-server'
 import { createToolExecutor } from '@stdio/mcp/tool-executor'
-import { McpServerCloseError, McpServerConnectionError } from '@stdio/runtime/errors'
+import { McpServerConnectionError } from '@stdio/runtime/errors'
 import { Effect } from 'effect'
 
-type RunProgram = <A, E>(program: Effect.Effect<A, E>) => Promise<A>
+type ServeMcpOptions =
+  | {
+      readonly transport: Transport
+      readonly stdin?: never
+      readonly stdout?: never
+    }
+  | {
+      readonly transport?: never
+      readonly stdin?: Readable
+      readonly stdout?: Writable
+    }
 
-function configureLifecycle(
-  server: McpServer,
-  runProgram: RunProgram,
-  transportName: string,
-): Effect.Effect<Promise<void>> {
-  return Effect.sync(
-    () =>
-      new Promise<void>((resolve) => {
-        server.server.oninitialized = () => {
-          const client = server.server.getClientVersion()
-          const clientMetadata =
-            client === undefined
-              ? {}
-              : {
-                  clientName: client.name,
-                  clientVersion: client.version,
-                }
+function waitForInputEnd(stdin: Readable): Effect.Effect<void> {
+  if (stdin.readableEnded) {
+    return Effect.void
+  }
 
-          void runProgram(
-            Effect.logInfo('mcp_client_initialized').pipe(
-              Effect.annotateLogs({ transport: transportName, ...clientMetadata }),
-            ),
-          )
-        }
-        server.server.onerror = (error) => {
-          void runProgram(
-            Effect.logError('mcp_server_transport_failed').pipe(
-              Effect.annotateLogs({ error, transport: transportName }),
-            ),
-          )
-        }
-        server.server.onclose = () => resolve()
-      }),
-  )
-}
+  return Effect.callback<void>((resume) => {
+    const onEnd = () => resume(Effect.void)
 
-function closeMcpServer(server: McpServer): Effect.Effect<void, McpServerCloseError> {
-  return Effect.tryPromise({
-    try: () => server.close(),
-    catch: (cause) => new McpServerCloseError({ cause }),
+    stdin.once('end', onEnd)
+
+    return Effect.sync(() => stdin.off('end', onEnd))
   })
 }
 
-function reportCloseFailure(error: McpServerCloseError, transportName: string) {
-  return Effect.logError('mcp_server_close_failed').pipe(
-    Effect.annotateLogs({ error, transport: transportName }),
-  )
-}
-
-function releaseMcpServer(server: McpServer, transportName: string): Effect.Effect<void> {
-  return closeMcpServer(server).pipe(
-    Effect.tap(() =>
-      Effect.logInfo('mcp_server_stopped').pipe(Effect.annotateLogs({ transport: transportName })),
-    ),
-    Effect.catch((error) => reportCloseFailure(error, transportName)),
-  )
-}
-
-/** Owns one MCP connection from transport startup through deterministic shutdown. */
+/** Serves one MCP connection until its transport or stdio input closes. */
 export function serveMcp(
-  transport: Transport,
-  transportName = 'unknown',
+  options: ServeMcpOptions = {},
 ): Effect.Effect<void, McpServerConnectionError, ComputerUse> {
   return Effect.scoped(
     Effect.gen(function* () {
       const computerUse = yield* ComputerUse
       const services = yield* Effect.context<ComputerUse>()
-      const runProgram = Effect.runPromiseWith(services)
+      const runInAppContext = Effect.runPromiseWith(services)
+      const usesStdio = options.transport === undefined
+      const stdin = usesStdio ? (options.stdin ?? process.stdin) : undefined
+      const transport = usesStdio
+        ? new StdioServerTransport(stdin, options.stdout ?? process.stdout)
+        : options.transport
       const server = createMcpServer({
         computerUse,
-        executeTool: createToolExecutor(runProgram),
+        executeTool: createToolExecutor(runInAppContext),
       })
-      const closeSignal = yield* configureLifecycle(server, runProgram, transportName)
-
-      yield* Effect.acquireRelease(
-        Effect.tryPromise({
-          try: () => server.connect(transport),
-          catch: (cause) => new McpServerConnectionError({ cause }),
-        }).pipe(
-          Effect.tapError(() =>
-            closeMcpServer(server).pipe(
-              Effect.catch((error) => reportCloseFailure(error, transportName)),
-            ),
-          ),
-          Effect.as(server),
-        ),
-        () => releaseMcpServer(server, transportName),
+      const serverClosed = yield* Effect.sync(
+        () =>
+          new Promise<void>((resolve) => {
+            server.server.onclose = resolve
+            server.server.onerror = (error) => {
+              void runInAppContext(
+                Effect.logError('mcp_server_transport_failed').pipe(Effect.annotateLogs({ error })),
+              )
+            }
+          }),
       )
+
+      yield* Effect.acquireRelease(Effect.succeed(server), () =>
+        Effect.promise(() => server.close()).pipe(
+          Effect.tap(() => Effect.logInfo('mcp_server_stopped')),
+        ),
+      )
+
+      yield* Effect.tryPromise({
+        try: () => server.connect(transport),
+        catch: (cause) => new McpServerConnectionError({ cause }),
+      })
 
       yield* Effect.logInfo('mcp_server_started').pipe(
         Effect.annotateLogs({
           serverName: mcpServerInfo.name,
           serverVersion: mcpServerInfo.version,
-          transport: transportName,
         }),
       )
-      yield* Effect.promise(() => closeSignal)
+
+      const transportClosed = Effect.promise(() => serverClosed)
+
+      yield* stdin === undefined
+        ? transportClosed
+        : Effect.raceFirst(transportClosed, waitForInputEnd(stdin))
     }),
   )
 }

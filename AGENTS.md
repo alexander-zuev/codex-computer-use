@@ -15,6 +15,7 @@
 - Swift owns macOS accessibility, capture, input, permissions, and screen-lock behavior.
 - The MCP must not contain macOS implementation details. Swift must not contain MCP transport or agent behavior.
 - Observe before acting. Reject stale state before injecting input.
+- Add brief JSDoc to key modules and exported boundaries describing ownership, purpose, or non-obvious constraints; never duplicate code or `docs/spec.md`.
 
 ## Dependencies
 

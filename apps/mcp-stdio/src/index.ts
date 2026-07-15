@@ -1,11 +1,11 @@
 import { NodeRuntime } from '@effect/platform-node'
-import { serveStdioMcp } from '@stdio/mcp/serve-stdio-mcp'
-import { MainLive } from '@stdio/runtime/app'
+import { serveMcp } from '@stdio/mcp/serve-mcp'
+import { AppDependencies } from '@stdio/runtime/app-dependencies'
 import { Cause, Console, Effect } from 'effect'
 
 /** Runs the stdio server and reports unhandled failures once at the process boundary. */
-const main = serveStdioMcp().pipe(
-  Effect.provide(MainLive),
+const main = serveMcp().pipe(
+  Effect.provide(AppDependencies),
   Effect.tapCause((cause) =>
     Cause.hasInterruptsOnly(cause)
       ? Effect.void

@@ -18,7 +18,9 @@ export const test = baseTest.extend<{ client: Client }>({
       ComputerUseLive.pipe(Layer.provide(MacosComputerBackendLive)),
       Logger.layer([]),
     )
-    const server = Effect.runPromise(serveMcp(serverTransport).pipe(Effect.provide(TestLive)))
+    const server = Effect.runPromise(
+      serveMcp({ transport: serverTransport }).pipe(Effect.provide(TestLive)),
+    )
 
     try {
       await client.connect(clientTransport)

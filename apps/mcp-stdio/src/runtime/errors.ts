@@ -4,7 +4,3 @@ import { Data } from 'effect'
 export class McpServerConnectionError extends Data.TaggedError('McpServerConnectionError')<{
   readonly cause: unknown
 }> {}
-
-export class McpServerCloseError extends Data.TaggedError('McpServerCloseError')<{
-  readonly cause: unknown
-}> {}
